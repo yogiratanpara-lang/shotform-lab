@@ -31,6 +31,7 @@ function updateControls() {
   byId("capture-feet").disabled=!active||!latestFeet;
   for(const button of document.querySelectorAll("[data-mode]"))button.disabled=active||busy;
   byId("set").parentElement.hidden=mode==="feet";
+  byId("phase-help").hidden=mode==="feet";
   byId("empty").hidden=active;
   byId("live").hidden=!active;
   stage.classList.toggle("running",active);
@@ -124,9 +125,9 @@ function loop(t) {
         set("phase-help",sample?{
           set:tracker.setFrame?"Standing set captured. Bend into your shot.":"Stand upright with hands low for a moment.",
           load:mode==="upper"?"Bring your shooting hand into position.":"Your knees are bending into the shot.",
-          extend:"Your legs and shooting arm are rising.",
+          extend:mode==="upper"?"Your shooting arm is extending.":"Your legs and shooting arm are rising.",
           hold:"Keep your shooting hand up to finish the rep."
-        }[tracker.phase]:"Step back until your shoes and shooting arm are visible.");
+        }[tracker.phase]:mode==="upper"?"Keep your hips, shoulder and raised fingertips in frame.":"Step back until your shoes and shooting arm are visible.");
         set("status",sample?"Tracking · shooting arm in orange.":mode==="upper"?"Keep your shooting shoulder, wrist and hip clearly visible.":"Keep your shooting arm and shoes clearly visible.");
         for(const id of PHASES)byId(id).classList.toggle("active",!!sample&&tracker.phase===id);
       }
@@ -286,6 +287,8 @@ for(const button of document.querySelectorAll("[data-mode]"))button.onclick=()=>
   set("frame-subtitle",mode==="feet"?"Camera required · aim straight down":
     mode==="upper"?"Camera required · hips to raised fingertips":"Camera required · head to shoes visible");
   updateControls();guide();
+  set("phase-help","Stand upright with hands low for a moment before your rep.");
+  if(!picked)set("feedback",mode==="upper"?"Start with your hands low, bring your shooting hand up, extend and hold. Your report appears after the first complete rep.":mode==="feet"?"Switch to a shot drill to capture reps. Feet-only measurements appear in the stance report.":"Bend your knees, rise into the shot, and hold your finish. After the first complete rep, a report appears here.");
   set("status",mode==="feet"?"Set up an overhead view, then enable the camera.":"Choose your camera angle and enable the camera.");
 };
 function drawFeetGuide(){
