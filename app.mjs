@@ -4,7 +4,7 @@ const byId=id=>document.getElementById(id);
 const video=byId("video"), canvas=byId("overlay"), stage=video.parentElement;
 const ctx=canvas.getContext("2d");
 const tracker=new RepTracker();
-let detector, stream, frame, busy=false, generation=0, active=false, picked=null;
+let detector, stream, frame, timer, busy=false, generation=0, active=false, picked=null;
 let lastFrame=-1, lastTick=0, lastMessage=0;
 const set=(id,value)=>{const target=byId(id);if(target.textContent!==value)target.textContent=value;};
 const asset="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
@@ -30,6 +30,7 @@ function updateControls() {
 function halt(message="Camera stopped. Your completed reps are still available.") {
   generation++;
   cancelAnimationFrame(frame);
+  clearTimeout(timer);
   stream?.getTracks().forEach(t=>t.stop());
   stream=undefined;video.srcObject=null;active=false;busy=false;
   tracker.reset();ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -43,7 +44,7 @@ async function start() {
   const run=++generation;
   busy=true;updateControls();set("status","Waiting for camera permission…");
   try {
-    const incoming=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:960},height:{ideal:720}}});
+    const incoming=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:640},height:{ideal:480}}});
     if(run!==generation){incoming.getTracks().forEach(t=>t.stop());return;}
     stream=incoming;
     video.srcObject=stream;
@@ -90,7 +91,7 @@ function draw(points,hand) {
 function loop(t) {
   if(!active)return;
   try {
-    if(video.readyState>=2&&video.currentTime!==lastFrame&&t-lastTick>=31) {
+    if(video.readyState>=2&&video.currentTime!==lastFrame&&t-lastTick>=58) {
       lastFrame=video.currentTime;lastTick=t;
       const hand=byId("hand").value, view=byId("view").value;
       const points=detector.detectForVideo(video,t).landmarks[0];
@@ -108,7 +109,7 @@ function loop(t) {
         for(const id of ["ready","load","follow"])byId(id).classList.toggle("active",!!sample&&tracker.phase===id);
       }
     }
-    frame=requestAnimationFrame(loop);
+    timer=setTimeout(()=>{frame=requestAnimationFrame(loop);},48);
   } catch(error){console.error(error);halt("Pose tracking stopped unexpectedly. Retry the camera session.");}
 }
 function chart(rep) {
