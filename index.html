@@ -8,22 +8,33 @@
 <section class="layout">
 <div class="court" aria-label="Live camera and pose tracking">
 <div class="stage"><video id="video" muted autoplay playsinline aria-label="Your live camera"></video><canvas id="overlay" aria-hidden="true"></canvas>
-<div class="empty" id="empty"><div class="reticle" aria-hidden="true"><i></i></div><strong>Step into frame</strong><p>Camera required · head to shoes visible</p></div>
+<div class="empty" id="empty"><div class="reticle" aria-hidden="true"><i></i></div><strong id="frame-title">Step into frame</strong><p id="frame-subtitle">Camera required · head to shoes visible</p></div>
 <div class="live" id="live" hidden><i></i><span id="signal">Framing</span></div></div>
 <div class="console"><span id="status" role="status">Choose a camera view to start.</span><button id="stop" disabled>Stop camera</button></div>
 </div>
-<aside class="setup"><p class="tag">CAMERA SETUP</p><h2>Set your angle</h2>
-<label>Camera view<select id="view"><option value="front">Front · stance and alignment</option><option value="side">Shooting side · load and extension</option></select></label>
+<aside class="setup"><p class="tag">CAMERA SETUP</p><h2>Choose a drill</h2>
+<div class="drills" aria-label="Practice drill"><button type="button" data-mode="full" aria-pressed="true">Full shot</button><button type="button" data-mode="upper" aria-pressed="false">Hips-up release</button><button type="button" data-mode="feet" aria-pressed="false">Feet-only stance</button></div>
+<label id="view-label">Camera view <select id="view"><option value="front">Front stance · face the camera</option><option value="side">Shooting-side profile · turn sideways</option></select></label>
 <label>Shooting hand<select id="hand"><option value="right">Right</option><option value="left">Left</option></select></label>
 <label class="check"><input type="checkbox" id="mirror" checked>Mirror preview</label>
-<button class="action" id="start">Enable camera <span aria-hidden="true">↗</span></button>
+<button class="action" id="capture-feet" hidden disabled>Capture stance</button><button id="mark-feet" hidden disabled>Mark feet on a frozen frame</button><button class="action" id="start">Enable camera <span aria-hidden="true">↗</span></button>
 <p id="guide">Face the camera at waist to chest height. Leave space above your raised shooting hand and below your shoes.</p>
-<ol class="phases" aria-label="Shot phases"><li id="ready">Set</li><li id="load">Load</li><li id="follow">Extend & hold</li></ol>
+<ol class="phases" aria-label="Shot phases"><li id="set">Set</li><li id="load">Load</li><li id="extend">Extend</li><li id="hold">Hold</li></ol><p id="phase-help" class="fine">Stand upright with hands low for a moment before bending.</p>
 <p class="fine">Video stays on this device. The app downloads the pose model and exports measurements only when you choose to.</p></aside>
 </section>
+<section class="report" id="feet-report" hidden><div class="report-head"><div><p class="tag">STANCE SNAPSHOT</p><h2>Where your feet point</h2></div><button id="export-feet">Export stance JSON</button></div>
+<div class="lower"><div><canvas id="feet-plot" width="420" height="300" role="img" aria-label="Overhead foot directions relative to the target"></canvas><p id="mark-instructions" role="status"></p></div><div><dl id="feet-metrics" class="metrics"></dl><p id="feet-cue"></p><p class="fine">Use the target arrow as your reference. Foot angle describes what the camera sees. Compare stance comfort and repeatability instead of forcing both feet straight.</p></div></div></section>
 <section class="report" id="report"><div class="report-head"><div><p class="tag">SESSION REPORT</p><h2>Review your reps</h2></div><div><button id="export" disabled>Export JSON</button> <button id="reset" disabled>Clear session</button></div></div>
 <p id="feedback" role="status">Bend your knees, rise into the shot, and hold your finish. After the first complete rep, a report appears here.</p>
 <div id="results" hidden><div id="reps" class="reps" aria-label="Select a completed rep"></div>
-<dl class="metrics" id="metrics"></dl><div class="lower"><section><h3>Coaching cues</h3><ul id="cues"></ul></section><section><h3>Joint angles through the rep</h3><canvas id="trace" width="620" height="195" role="img" aria-label="Knee and elbow angles measured in degrees over time"></canvas><p class="fine">Orange · elbow &nbsp; Mint · knee</p></section></div></div></section>
+<div class="rep-workspace">
+<div><p class="tag">KEY POSES</p><div id="phase-tabs" class="reps" aria-label="Inspect a shot phase"></div>
+<canvas id="snapshot" width="420" height="360" role="img" aria-label="Skeleton for the selected shot phase"></canvas>
+<p class="fine" id="snapshot-note"></p></div>
+<div><p class="tag" id="phase-step"></p><h3 id="phase-title"></h3><p id="phase-description"></p><dl class="metrics" id="metrics"></dl></div>
+</div>
+<div class="lower"><section><h3>What to check on your next rep</h3><ul id="cues"></ul><p class="fine">Coaching checks are based on visible movement. Repeat from the same angle before changing your form.</p></section>
+<section><div class="trace-head"><h3>Joint angles through the shot</h3><label>Chart <select id="series"><option value="elbow,knee">Elbow &amp; knee</option><option value="hip,ankle">Hip &amp; ankle</option><option value="wrist,elbow">Wrist &amp; elbow</option></select></label></div>
+<canvas id="trace" width="620" height="195" role="img" aria-label="Selected joint angles by time"></canvas><p class="fine" id="legend"></p></section></div></div></section>
 <footer><p>Camera-plane coaching estimates. The app tracks body landmarks for dry or live repetitions. Ball trajectory, release angle, and makes require separate ball tracking.</p><a href="https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting">USA Basketball shooting fundamentals</a></footer>
 </main><script type="module" src="app.mjs"></script></body></html>

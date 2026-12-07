@@ -27,3 +27,24 @@ Open http://localhost:8000/ and allow camera access. The hosted GitHub Pages bui
 - [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker)
 - [USA Basketball foundational shooting](https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting)
 - [Jr. NBA starter practice plans](https://jr.nba.com/basketball-practice-plans/starter/)
+
+## Phase breakdown
+
+| Phase | How it is detected | What to review |
+| --- | --- | --- |
+| Set | Upright knees and a low shooting hand stabilize for roughly 220 ms | Starting stance, knee angles, and torso position |
+| Load | The shooting knee bends relative to that upright reference | Deepest tracked knee flexion along with hip and ankle position |
+| Extend | Knee opening starts the rise, then high wrist and elbow extension mark the shot motion | Arm alignment, leg drive, and elapsed time from the bottom |
+| Hold | The shooting arm remains raised after extension | Finish duration, wrist angle change, guide-hand gap, and front-view foot shift |
+
+Each completed rep has reviewable skeleton snapshots and an angle timeline. The wrist uses the tracking model's index-finger landmark, so it is an approximate forearm-to-hand angle. Low visibility or foreshortening can suppress the estimate. Guide-hand spacing is measured in torso lengths, and stance and front-view alignment are measured in shoulder widths. None of these measures requires a ball or estimates ball flight. Reports compare the previous rep only when hand and view agree.
+
+Run the mechanics checks with `node --test mechanics.test.mjs`.
+
+### Drill modes
+
+- **Full shot** links all four phases using the shooting-side leg and arm.
+- **Hips-up release** uses upper-body joints and elbow movement to detect a dry rep. Select a shooting-side profile for wrist and finish review. Leg and stance measurements require the full-shot drill.
+- **Feet-only stance** uses heel and toe directions from an overhead shot. Align the top of the screen with the target reference before capturing. The report gives each foot's angle, the angle between feet, and heel spacing and stagger in foot lengths.
+
+If the pose model can't find both feet in a tight overhead crop, **Mark feet on a frozen frame** lets you tap the four heel and toe landmarks. The frozen image is kept in the browser canvas. The stance export contains only the measured geometry and marks.
