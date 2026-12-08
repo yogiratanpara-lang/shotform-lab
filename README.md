@@ -5,7 +5,7 @@ Browser-based jump-shot mechanics analysis for basketball practice. A live Media
 ## Run
 
 ```sh
-python3 -m http.server 8000
+python3 -m [http.server 8000](https://yogiratanpara-lang.github.io/shotform-lab/)
 ```
 
 Open http://localhost:8000/ and allow camera access. The hosted GitHub Pages build uses HTTPS. The browser needs a network connection to load the pinned MediaPipe runtime and model. Processing then happens on-device. Video and microphone data are not uploaded or stored.
